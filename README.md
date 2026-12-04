@@ -1,2 +1,41 @@
-# 💫 About Me:
-CSE student 💻⌨️ 
+name: Koi
+
+on:
+  schedule:
+    # Runs daily just after midnight UTC
+    - cron: "20 0 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/koi.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: koi
+  cancel-in-progress: false
+
+jobs:
+  koi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: yalongwastaken/git-koi@v1
+        with:
+          body: white      # Options: white, black, asagi, tea, gold, platinum
+          output-dir: koi  # Folder for koi.gif, koi.png, and preview.html
+
+      - name: Commit the koi if it changed
+        shell: bash
+        run: |
+          git add koi/koi.gif
+          if git diff --cached --quiet; then
+            echo "The koi is unchanged; nothing to commit."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit --quiet --message "koi: draw the day's koi"
+          git push --quiet
